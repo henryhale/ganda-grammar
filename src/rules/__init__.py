@@ -1,6 +1,6 @@
-"""Rule engine. Each family module has RULES (id → description, source) and edits(text, tokens) → [Edit]."""
+"""Rule engine. Each family module has RULES (id → Rule) and edits(text, tokens) → [Edit]."""
 from . import agreement, elision, joining, orthography
-from .base import Edit, Result, apply, luganda_tokens, sentences
+from .base import Edit, Result, Rule, apply, luganda_tokens, sentences
 
 FAMILIES = (agreement, elision, joining, orthography)  # where two edits overlap, the earlier family's wins
 RULES = {rid: rule for f in FAMILIES for rid, rule in f.RULES.items()}
@@ -19,4 +19,4 @@ def correct(text):
     return Result(apply(text, kept), kept)
 
 
-__all__ = ["RULES", "Edit", "Result", "correct"]
+__all__ = ["RULES", "Edit", "Result", "Rule", "correct"]

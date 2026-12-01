@@ -15,6 +15,14 @@ class Edit:
     after: str
 
 
+class Rule(NamedTuple):
+    name: str  # a few words for people, e.g. beside an underline in an editor
+    category: str  # spelling, grammar, punctuation or spacing
+    severity: str  # error: breaks the standard spelling; warning: worth a second look
+    description: str  # "what it corrects: before → after, …"; the examples are tests
+    source: str  # the published orthography or grammar it comes from
+
+
 @dataclass
 class Result:
     text: str

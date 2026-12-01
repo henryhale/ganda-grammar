@@ -6,13 +6,19 @@ import ganda_grammar as gg
 
 # Every rule's description carries examples ("before → after"); each one is a test of that rule.
 EXAMPLES = [(rule, before.strip(), after.strip())
-            for rule, (description, _) in gg.RULES.items()
+            for rule, (*_, description, _) in gg.RULES.items()
             for before, after in re.findall(r"([^:,;]+?) → ([^,;(]+)", description.split(": ", 1)[1])]
 
 
 def test_every_rule_has_an_example_and_a_source():
     assert {rule for rule, _, _ in EXAMPLES} == set(gg.RULES)
-    assert all(source for _, source in gg.RULES.values())
+    assert all(r.source for r in gg.RULES.values())
+
+
+def test_every_rule_has_a_name_category_and_severity():
+    for r in gg.RULES.values():
+        assert r.name and r.category in {"spelling", "grammar", "punctuation", "spacing"}
+        assert r.severity in {"error", "warning"}
 
 
 @pytest.mark.parametrize("rule, before, after", EXAMPLES, ids=[f"{r}:{b}" for r, b, _ in EXAMPLES])

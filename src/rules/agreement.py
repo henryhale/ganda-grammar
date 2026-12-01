@@ -3,13 +3,15 @@
 Only after the nouns listed here, whose class is certain. A prefix alone isn't enough: eki-/obu-/ama- also start
 relative verbs (ekisinga obunene) and ordinary verbs (amanyi = he knows).
 """
-from .base import APOSTROPHES, Edit
+from .base import APOSTROPHES, Edit, Rule
 from .elision import TRIGGERS
 
 SRC = "Sternefeld & Sseguya, A Luganda Grammar (2015)"
 RULES = {
-    "AGREE_ADJ": ("an adjective takes its noun's class: ebintu ekirungi → ebintu ebirungi", f"{SRC}, §7"),
-    "AGREE_POSS": ("a possessive takes its noun's class: ebitabo kyange → ebitabo byange", f"{SRC}, §6"),
+    "AGREE_ADJ": Rule("Adjective agreement", "grammar", "warning",
+        "an adjective takes its noun's class: ebintu ekirungi → ebintu ebirungi", f"{SRC}, §7"),
+    "AGREE_POSS": Rule("Possessive agreement", "grammar", "warning",
+        "a possessive takes its noun's class: ebitabo kyange → ebitabo byange", f"{SRC}, §6"),
 }
 
 

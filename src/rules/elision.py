@@ -1,12 +1,16 @@
 """Elision: a short word ending in a vowel loses it before a vowel-initial word, marked with an apostrophe."""
-from .base import APOSTROPHES, Edit, looks_luganda
+from .base import APOSTROPHES, Edit, Rule, looks_luganda
 
 SRC = "Walusimbi, Empandiika y'Oluganda Entongole (2015)"
 RULES = {
-    "ELISION_NA": ("na/ne before a vowel: na abantu → n'abantu", f"{SRC}, §1.1.4, §1.3(b)"),
-    "ELISION_NGA": ("nga before a vowel: nga ali → ng'ali", f"{SRC}, §1.3(c)"),
-    "ELISION_POSS": ("a possessive before a vowel: kya okulya → ky'okulya", f"{SRC}, §1.3(g)"),
-    "ELISION_REL": ("bwe, gye in set phrases: bwe atyo → bw'atyo, gye ali → gy'ali", f"{SRC}, §1.3(j)"),
+    "ELISION_NA": Rule("Shorten na before a vowel", "punctuation", "error",
+        "na/ne before a vowel: na abantu → n'abantu", f"{SRC}, §1.1.4, §1.3(b)"),
+    "ELISION_NGA": Rule("Shorten nga before a vowel", "punctuation", "error",
+        "nga before a vowel: nga ali → ng'ali", f"{SRC}, §1.3(c)"),
+    "ELISION_POSS": Rule("Shorten before a vowel", "punctuation", "error",
+        "a possessive before a vowel: kya okulya → ky'okulya", f"{SRC}, §1.3(g)"),
+    "ELISION_REL": Rule("Shorten bwe or gye", "punctuation", "error",
+        "bwe, gye in set phrases: bwe atyo → bw'atyo, gye ali → gy'ali", f"{SRC}, §1.3(j)"),
 }
 
 # wa is left out: it is also "where?" and stays whole (Ogula wa emmere?, §1.3(r))

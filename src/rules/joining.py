@@ -2,15 +2,19 @@
 from pathlib import Path
 
 from .agreement import NOUNS
-from .base import APOSTROPHES, Edit, looks_luganda
+from .base import APOSTROPHES, Edit, Rule, looks_luganda
 
 SRC = "Walusimbi, Empandiika y'Oluganda Entongole (2015)"
 RULES = {
-    "JOIN_NA_PRONOUN": ("na and a pronoun are one word: na bo → nabo, na nze → nange", f"{SRC}, §1.3(a)"),
-    "JOIN_FIXED": ("words written as one: buli jjo → bulijjo, mpola mpola → mpolampola, eky'okulabirako → ekyokulabirako",
-                   f"{SRC}, §1.3(n), (w), (z)"),
-    "SPLIT_NE": ("narrative ne is a word of its own: nebagenda → ne bagenda", f"{SRC}, §1.3(b)"),
-    "SPLIT_LOC": ("mu and ku are words of their own: mukibuga → mu kibuga", f"{SRC}, §1.3(d)"),
+    "JOIN_NA_PRONOUN": Rule("Join na with its pronoun", "spacing", "warning",
+        "na and a pronoun are one word: na bo → nabo, na nze → nange", f"{SRC}, §1.3(a)"),
+    "JOIN_FIXED": Rule("Write as one word", "spacing", "warning",
+        "words written as one: buli jjo → bulijjo, mpola mpola → mpolampola, eky'okulabirako → ekyokulabirako",
+        f"{SRC}, §1.3(n), (w), (z)"),
+    "SPLIT_NE": Rule("Separate ne", "spacing", "warning",
+        "narrative ne is a word of its own: nebagenda → ne bagenda", f"{SRC}, §1.3(b)"),
+    "SPLIT_LOC": Rule("Separate mu or ku", "spacing", "warning",
+        "mu and ku are words of their own: mukibuga → mu kibuga", f"{SRC}, §1.3(d)"),
 }
 
 NA_PRONOUN = {"nze": "nange", "ggwe": "naawe", "ye": "naye", "ffe": "naffe", "mmwe": "nammwe", "bo": "nabo",
