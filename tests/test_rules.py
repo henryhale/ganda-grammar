@@ -57,6 +57,15 @@ def test_edits_point_into_the_original():
     assert all(a.end <= b.start for a, b in zip(r.edits, r.edits[1:]))
 
 
+def test_utf16_offsets_count_emoji_twice():
+    text = "😀 Na abantu bagenda mukibuga."
+    chars, utf16 = gg.correct(text).edits, gg.correct(text, offsets="utf16").edits
+    assert utf16 and all((u.start, u.end) == (c.start + 1, c.end + 1) for c, u in zip(chars, utf16))
+    assert gg.correct("Na abantu.", offsets="utf16").edits == gg.correct("Na abantu.").edits
+    with pytest.raises(ValueError):
+        gg.correct(text, offsets="bytes")
+
+
 def test_long_text_is_corrected_like_its_sentences():
     para = "Na abantu bagenda mukibuga. Ebitabo kyange biri wano! Nebagenda na bo? "
     one = gg.correct(para)

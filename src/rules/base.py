@@ -9,7 +9,7 @@ APOSTROPHES = "'’ʼ‘"
 @dataclass(frozen=True)
 class Edit:
     rule: str  # rule id, see RULES
-    start: int  # character offsets into the original text
+    start: int  # offsets into the original text: characters, or UTF-16 code units with correct(offsets="utf16")
     end: int
     before: str
     after: str

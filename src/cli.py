@@ -14,6 +14,8 @@ def main(argv=None):
     c = sub.add_parser("correct", help="correct text given as an argument, or on stdin")
     c.add_argument("text", nargs="?")
     c.add_argument("--json", action="store_true", help="print the corrected text and its edits as JSON")
+    c.add_argument("--offsets", choices=("chars", "utf16"), default="chars",
+                   help="what --json edit offsets count: characters, or UTF-16 code units as JavaScript does")
 
     f = sub.add_parser("fix", help="write a corrected copy of .txt and .jsonl files, folders, or a Hugging Face dataset")
     f.add_argument("paths", nargs="*", help=".txt and .jsonl files, or folders of them")
@@ -41,7 +43,7 @@ def main(argv=None):
         from . import correct
 
         text = sys.stdin.read() if a.text is None else a.text
-        r = correct(text)
+        r = correct(text, a.offsets)
         if a.json:
             print(json.dumps({"text": r.text, "edits": [asdict(e) for e in r.edits]}, ensure_ascii=False, indent=2))
         else:
