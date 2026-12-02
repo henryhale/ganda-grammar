@@ -17,6 +17,13 @@ gg.RULES["SPLIT_LOC"]  # Rule(name, category, severity, description, source)
 `RULES`: `name` is a few words to show beside the underline, `category` is spelling, grammar, punctuation or
 spacing, and `severity` is `error` (breaks the standard spelling) or `warning` (worth a second look).
 
+Offsets count characters, as Python indexes strings. A JavaScript editor counts UTF-16 code units, where an emoji
+is two, so pass `offsets="utf16"` to get offsets it can use as they are:
+
+```python
+gg.correct("😀 na abantu", offsets="utf16").edits  # [Edit(rule='ELISION_NA', start=4, end=6, ...)]
+```
+
 ## Command line
 
 ### correct
@@ -25,6 +32,7 @@ spacing, and `severity` is `error` (breaks the standard spelling) or `warning` (
 ganda-grammar correct "na abantu"               # n'abantu
 echo "ebitabo kyange" | ganda-grammar correct   # ebitabo byange
 ganda-grammar correct --json "na bo"            # the text and every edit, as JSON
+ganda-grammar correct --json --offsets utf16 "😀 na bo"  # offsets for JavaScript
 ```
 
 ### fix

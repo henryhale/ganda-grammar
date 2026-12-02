@@ -39,7 +39,8 @@ The version comes from the git tag through hatch-vcs: tag `v0.1.0` builds `0.1.0
     (spelling, grammar, punctuation, spacing) and `severity` (error, warning) are for people, e.g. in an editor
   - `edits(text, toks) -> [Edit]`
 
-  `Edit` offsets point into the **original** text, so callers can underline each edit or undo it.
+  `Edit` offsets point into the **original** text, so callers can underline each edit or undo it. They count
+  characters; `correct(text, offsets="utf16")` converts them to UTF-16 code units (for JavaScript) after `apply`.
 - **Rule descriptions are tests.** Each description is `"what it corrects: before → after, before → after"`.
   `tests/test_rules.py` parses every `before → after` pair after the colon and asserts that `correct(before)` gives
   `after` with exactly that one rule firing. Every rule must have at least one example and a non-empty source. When
