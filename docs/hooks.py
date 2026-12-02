@@ -5,7 +5,8 @@ import ganda_grammar as gg
 def on_page_markdown(markdown, **kwargs):
     if "<!-- RULES -->" not in markdown:
         return markdown
-    rows = ["| Rule | What it corrects | Source |", "|---|---|---|"]
-    for rule, (description, source) in gg.RULES.items():
-        rows.append(f"| `{rule}` | {description} | {source} |".replace("\n", " "))
+    rows = ["| Rule | Name | Category | Severity | What it corrects | Source |", "|---|---|---|---|---|---|"]
+    for rule, r in gg.RULES.items():
+        rows.append(f"| `{rule}` | {r.name} | {r.category} | {r.severity} | {r.description} | {r.source} |"
+                    .replace("\n", " "))
     return markdown.replace("<!-- RULES -->", "\n".join(rows))

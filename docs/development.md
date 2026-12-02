@@ -11,7 +11,7 @@ running the tests.
 ## Adding a rule
 
 Each rule family in `src/rules/` (`agreement`, `elision`, `joining`, `orthography`) has:
-- `RULES`: `{rule_id: (description, source)}`
+- `RULES`: `{rule_id: Rule(name, category, severity, description, source)}`
 - `edits(text, tokens)`: returns a list of `Edit`
 
 **A rule's description is its test.** Write it as `what it corrects: before → after, before → after`. The test suite

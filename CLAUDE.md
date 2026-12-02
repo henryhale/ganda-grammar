@@ -35,7 +35,8 @@ The version comes from the git tag through hatch-vcs: tag `v0.1.0` builds `0.1.0
   engine then collects edits from each family in `FAMILIES = (agreement, elision, joining, orthography)`. **Order is
   priority:** when two edits overlap, the earlier family's edit wins. Overlaps are only checked within a sentence.
 - Each family module (`agreement.py`, `elision.py`, `joining.py`, `orthography.py`) exports:
-  - `RULES`: `{rule_id: (description, source citation)}`
+  - `RULES`: `{rule_id: Rule(name, category, severity, description, source citation)}`; `name`, `category`
+    (spelling, grammar, punctuation, spacing) and `severity` (error, warning) are for people, e.g. in an editor
   - `edits(text, toks) -> [Edit]`
 
   `Edit` offsets point into the **original** text, so callers can underline each edit or undo it.

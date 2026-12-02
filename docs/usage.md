@@ -10,11 +10,12 @@ r.text   # "N'abantu bagenda mu kibuga."
 r.edits  # [Edit(rule='ELISION_NA', start=1, end=3, before='a ', after="'"),
          #  Edit(rule='SPLIT_LOC', start=18, end=26, before='mukibuga', after='mu kibuga')]
 
-gg.RULES["SPLIT_LOC"]  # (description, source)
+gg.RULES["SPLIT_LOC"]  # Rule(name, category, severity, description, source)
 ```
 
 `start` and `end` are offsets into the original text, so an editor can underline each edit and explain it from
-`RULES`.
+`RULES`: `name` is a few words to show beside the underline, `category` is spelling, grammar, punctuation or
+spacing, and `severity` is `error` (breaks the standard spelling) or `warning` (worth a second look).
 
 ## Command line
 
