@@ -11,6 +11,8 @@ RULES = {
         "a possessive before a vowel: kya okulya → ky'okulya", f"{SRC}, §1.3(g)"),
     "ELISION_REL": Rule("Shorten bwe or gye", "punctuation", "error",
         "bwe, gye in set phrases: bwe atyo → bw'atyo, gye ali → gy'ali", f"{SRC}, §1.3(j)"),
+    "SPACE_APOS": Rule("No space after the apostrophe", "spacing", "error",
+        "an elided word is joined to the next: n' abantu → n'abantu, ky' okulya → ky'okulya", f"{SRC}, §1.1.4, §1.3"),
 }
 
 # wa is left out: it is also "where?" and stays whole (Ogula wa emmere?, §1.3(r))
@@ -32,4 +34,9 @@ def edits(text, toks):
                 and not (a.start and text[a.start - 1] in APOSTROPHES + "-")
                 and not (rule == "ELISION_POSS" and b.text in NOT_AFTER_POSSESSIVE)):
             out.append(Edit(rule, a.end - 1, b.start, text[a.end - 1:b.start], "'"))
+        # Luganda words end in a vowel, so a short word ending in a consonant before an apostrophe is elided, not quoted
+        gap = text[a.end:b.start]
+        if (len(gap) > 1 and gap[0] in APOSTROPHES and not gap[1:].strip(" \t") and len(a.text) <= 3
+                and a.text[-1] not in "aeiou" and b.text[0] in "aeiou" and looks_luganda(b.text)):
+            out.append(Edit("SPACE_APOS", a.end + 1, b.start, gap[1:], ""))
     return out

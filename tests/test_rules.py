@@ -45,6 +45,10 @@ def test_sentences(before, after):
     "obulamu bwe obulungi",  # bwe is a possessive here, never elided
     "Twagenda e Kampala ne Entebbe.",
     "y'ekibuga ebirungi",  # after an apostrophe the adjective may belong to an earlier noun
+    "Ali mu ekyo.",  # demonstratives keep their vowel after mu and ku (§1.3(d): mu ebyo, ku olwo)
+    "Tebalina ekitabo kye baagula.",  # NEG_IV: the object doesn't end the clause, so it may keep its augment
+    "Yagamba 'genda' oba.",  # an apostrophe after a vowel-final word is a quote, not elision
+    "Yasoma ku college.",  # ORTH_DOUBLE: colege is not a known Luganda word
 ])
 def test_left_alone(text):
     assert gg.correct(text).edits == []
