@@ -1,9 +1,12 @@
 """What every rule family shares: edits, sentences, tokens, and the check that a word or sentence is Luganda."""
 import re
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import NamedTuple
 
 APOSTROPHES = "'’ʼ‘"
+VERBS = frozenset(line for line in Path(__file__).with_name("verbs.txt").read_text(encoding="utf-8").splitlines()
+                  if line and not line.startswith("#"))
 
 
 @dataclass(frozen=True)
@@ -94,6 +97,8 @@ def luganda_tokens(text, start, end):
     toks = [Token(m.start(), m.end(), m[0]) for m in WORD.finditer(text, start, end)]
     # an elided word before its apostrophe (the ky of ky'okulya) isn't a word to judge
     low = [t.text for t in toks if t.text.islower() and text[t.end:t.end + 1] not in tuple(APOSTROPHES)]
-    if not low or FOREIGN.intersection(low) or sum(map(looks_luganda, low)) < 0.6 * len(low):
+    # a doubled l, r, y or w is a misspelling (ORTH_DOUBLE), not a sign of another language
+    shape = [looks_luganda(re.sub(r"([lrwy])\1", r"\1", w)) for w in low]
+    if not low or FOREIGN.intersection(low) or sum(shape) < 0.6 * len(low):
         return []
     return toks

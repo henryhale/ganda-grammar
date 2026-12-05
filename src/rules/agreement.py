@@ -3,15 +3,21 @@
 Only after the nouns listed here, whose class is certain. A prefix alone isn't enough: eki-/obu-/ama- also start
 relative verbs (ekisinga obunene) and ordinary verbs (amanyi = he knows).
 """
-from .base import APOSTROPHES, Edit, Rule
+from .base import APOSTROPHES, VERBS, Edit, Rule
 from .elision import TRIGGERS
 
 SRC = "Sternefeld & Sseguya, A Luganda Grammar (2015)"
+WALUSIMBI = "Walusimbi, Empandiika y'Oluganda Entongole (2015)"
 RULES = {
     "AGREE_ADJ": Rule("Adjective agreement", "grammar", "warning",
         "an adjective takes its noun's class: ebintu ekirungi → ebintu ebirungi", f"{SRC}, §7"),
     "AGREE_POSS": Rule("Possessive agreement", "grammar", "warning",
         "a possessive takes its noun's class: ebitabo kyange → ebitabo byange", f"{SRC}, §6"),
+    "LOC_IV": Rule("No augment after mu or ku", "grammar", "error",
+        "a noun after locative mu or ku drops its first vowel: mu ekibuga → mu kibuga, ku olusozi → ku lusozi",
+        f"{WALUSIMBI}, §1.3(d)"),
+    "NEG_IV": Rule("No augment after a negative", "grammar", "warning",
+        "an object after a negative verb drops its first vowel: sirina ekitabo → sirina kitabo", SRC),
 }
 
 
@@ -40,6 +46,15 @@ NOUNS = {
         amasaza amalagala amatendekero amakomera amasomo amalwaliro amazzi amata amafuta amaanyi amagezi amawulire
         amaka amaziga amazima""".split(), "6"),
 }
+# The listed nouns without their augment: ekibuga → kibuga, erinnya → linnya
+BARE = {n: "l" + n[2:] if n.startswith("er") else n[1:] for n in NOUNS}
+
+# Negative verbs: si-, ta-, to- or te- + subject prefix, then a verb stem (l becomes r after i or e: sirina)
+NEG_PREFIXES = ("si", "ta", "to") + tuple("te" + p for p in "tu mu ba ki bi li gu gi ga lu ka bu ku zi".split())
+NEG_VERBS = {p + ("r" + v[1:] if v[0] == "l" and p[-1] in "ie" else v) for p in NEG_PREFIXES for v in VERBS} - VERBS
+# shortcut: NEG_IV only fires when the object ends the clause, since a demonstrative or relative after it may keep
+# the augment; list those words if recall matters
+CLAUSE_END = ".,;:!?"
 
 # Adjective prefixes with the augment (§7). Class 5 is left out: its forms are irregular (eddene, eddungi, eribi).
 ADJ_PREFIX = {"7": "eki", "8": "ebi", "12": "aka", "14": "obu", "11": "olu", "6": "ama"}
@@ -74,7 +89,16 @@ POSS = {POSS_PREFIX[c] + s: (c, "aabwe" if s == "abwe" else s)
 
 def edits(text, toks):
     out = []
-    for prev, a, b in zip([None] + toks, toks, toks[1:]):
+    for prev, a, b, nxt in zip([None] + toks, toks, toks[1:], toks[2:] + [None]):
+        gap = text[a.end:b.start]
+        if b.text in BARE and gap and not gap.strip(" \t") and not (a.start and text[a.start - 1] in APOSTROPHES + "-"):
+            low = a.text[0].lower() + a.text[1:]
+            # §1.3(d): mu kyoto, ku mmeeza; demonstratives keep their vowel (mu ebyo, ku olwo) and aren't in NOUNS
+            if low in ("mu", "ku"):
+                out.append(Edit("LOC_IV", b.start, b.end, b.text, BARE[b.text]))
+            elif low in NEG_VERBS and ((tail := (text[b.end:nxt.start] if nxt else text[b.end:]).strip())[:1]
+                                       in tuple(CLAUSE_END) or not (nxt or tail)):
+                out.append(Edit("NEG_IV", b.start, b.end, b.text, BARE[b.text]))
         cls = NOUNS.get(a.text[0].lower() + a.text[1:])
         # Skip y'ekibuga ebirungi and bya ekibiina ebirungi: the adjective may belong to an earlier noun.
         if (not cls or a.end == b.start or text[a.end:b.start].strip(" \t")

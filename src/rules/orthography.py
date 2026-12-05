@@ -2,7 +2,8 @@
 import re
 from pathlib import Path
 
-from .base import APOSTROPHES, NC, Edit, Rule, looks_luganda
+from .agreement import NOUNS
+from .base import APOSTROPHES, NC, VERBS, Edit, Rule, looks_luganda
 
 SRC = "Walusimbi, Empandiika y'Oluganda Entongole (2015)"
 RULES = {
@@ -15,6 +16,8 @@ RULES = {
     "ORTH_LENGTH": Rule("Spelling", "spelling", "error",
         "long vowels and long consonants as the dictionary spells them: gwanga → ggwanga, olunnaku → olunaku",
         f"{SRC}, §1.1.1-1.1.2, §1.2; spellings from the FSI Luganda Basic Course glossary (1968)"),
+    "ORTH_DOUBLE": Rule("No double l, r, y or w", "spelling", "error",
+        "l, r, y and w are never doubled: abaana wulirra → abaana wulira, baagala okulloopa → baagala okuloopa", f"{SRC}, §1.2(a)"),
 }
 # misspelling → spelling, built by scripts/build_spellings.py
 SPELLINGS = dict(line.split("\t")[:2] for line in Path(__file__).with_name("spellings.tsv").read_text(encoding="utf-8").splitlines()
@@ -30,9 +33,21 @@ PATTERNS = (
 )
 
 
+DOUBLE = re.compile(r"([lrwy])\1")
+LONG_STEMS = tuple(v for v in VERBS if len(v) >= 4)
+
+
+def _known(word):
+    """A listed noun, a dictionary spelling, or a word ending in a verb stem: college → colege is none of them."""
+    return word in NOUNS or word in SPELLINGS.values() or word.endswith(LONG_STEMS)
+
+
 def edits(text, toks):
     out = []
     for t in toks:
+        if t.text.islower() and DOUBLE.search(t.text) and looks_luganda(one := DOUBLE.sub(r"\1", t.text)) and _known(one):
+            out += [Edit("ORTH_DOUBLE", t.start + m.start(), t.start + m.end(), m[0], m[1]) for m in DOUBLE.finditer(t.text)]
+            continue
         after_apostrophe = t.start and text[t.start - 1] in APOSTROPHES
         if not looks_luganda(t.text) or (after_apostrophe and t.start > 1 and text[t.start - 2].isupper()):  # M'okelo
             continue

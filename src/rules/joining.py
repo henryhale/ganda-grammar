@@ -1,8 +1,6 @@
 """Word division: words the official orthography writes as one, and words it writes apart."""
-from pathlib import Path
-
-from .agreement import NOUNS
-from .base import APOSTROPHES, Edit, Rule, looks_luganda
+from .agreement import BARE
+from .base import APOSTROPHES, VERBS, Edit, Rule, looks_luganda
 
 SRC = "Walusimbi, Empandiika y'Oluganda Entongole (2015)"
 RULES = {
@@ -30,13 +28,10 @@ COMPOUNDS = {"eky": {"okulya", "okulabirako", "okulwanyisa", "okunywa", "okwegez
              "eby": {"okulya", "okulabirako", "okulwanyisa", "okunywa", "enjigiriza", "obulamu", "obufuzi"}}
 CLASS_7_8 = ("eki", "ebi", "eky", "eby", "ki", "bi")
 
-VERBS = frozenset(line for line in Path(__file__).with_name("verbs.txt").read_text(encoding="utf-8").splitlines()
-                  if line and not line.startswith("#"))
 # ne + subject prefix + verb stem. Only prefixes whose noun forms start with a or o: n'abagamba sounds nabagamba, so a
 # joined nebagamba can only be ne bagamba. Not ki, bi, li, zi, gi: nebikolwa sounds the same as n'ebikolwa.
 NE_PREFIXES = ("ba", "tu", "mu", "gu", "ga", "lu", "ka", "bu", "ku")
-# The listed nouns without their augment, as they follow mu and ku: ekibuga → kibuga, erinnya → linnya
-BARE_NOUNS = frozenset("l" + n[2:] if n.startswith("er") else n[1:] for n in NOUNS)
+BARE_NOUNS = frozenset(BARE.values())
 
 
 def _join(first, word):
